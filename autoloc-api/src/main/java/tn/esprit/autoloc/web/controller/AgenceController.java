@@ -1,5 +1,8 @@
 package tn.esprit.autoloc.web.controller;
 
+import tn.esprit.autoloc.web.dto.ChiffreAffairesAgenceDTO;
+import java.math.BigDecimal;
+import org.springframework.web.bind.annotation.RequestParam;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,6 +36,20 @@ public class AgenceController {
     @ApiResponse(responseCode = "200", description = "Liste renvoyée")
     public List<AgenceDTO> findAll() {
         return agenceService.findAll();
+    }
+
+    @GetMapping("/contrats-superieurs")
+    @Operation(summary = "Agences ayant un contrat supérieur à un montant")
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée")
+    public List<AgenceDTO> findAgencesAvecContratSuperieurA(@RequestParam BigDecimal montant) {
+        return agenceService.findAgencesAvecContratSuperieurA(montant);
+    }
+
+    @GetMapping("/chiffre-affaires")
+    @Operation(summary = "Chiffre d'affaires par agence")
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée")
+    public List<ChiffreAffairesAgenceDTO> calculerChiffreAffairesParAgence() {
+        return agenceService.calculerChiffreAffairesParAgence();
     }
 
     @GetMapping("/{id}")

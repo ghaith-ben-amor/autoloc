@@ -1,5 +1,7 @@
 package tn.esprit.autoloc.service;
 
+import tn.esprit.autoloc.web.dto.ClientReservationsDTO;
+import org.springframework.data.domain.PageRequest;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -53,6 +55,17 @@ public class ClientServiceImpl implements IClientService {
     @Override
     public void deleteById(Long id) {
         clientRepository.delete(charger(id));
+    }
+
+    @Override
+    public List<ClientDTO> addClients(List<ClientRequestDTO> dtos) {
+        return dtos.stream().map(this::create).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ClientReservationsDTO> findTop5Clients() {
+        return clientRepository.findClientsParNombreDeReservations(PageRequest.of(0, 5));
     }
 
     private Client charger(Long id) {

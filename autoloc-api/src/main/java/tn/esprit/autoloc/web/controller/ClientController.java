@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.web.controller;
 
+import tn.esprit.autoloc.web.dto.ClientReservationsDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -7,6 +8,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,6 +22,7 @@ import tn.esprit.autoloc.service.IClientService;
 import tn.esprit.autoloc.web.dto.ClientDTO;
 import tn.esprit.autoloc.web.dto.ClientRequestDTO;
 
+@Validated
 @RestController
 @RequestMapping("/clients")
 @RequiredArgsConstructor
@@ -33,6 +36,13 @@ public class ClientController {
     @ApiResponse(responseCode = "200", description = "Liste renvoyée")
     public List<ClientDTO> findAll() {
         return clientService.findAll();
+    }
+
+    @GetMapping("/top")
+    @Operation(summary = "Top 5 des clients par nombre de réservations")
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée")
+    public List<ClientReservationsDTO> findTop5Clients() {
+        return clientService.findTop5Clients();
     }
 
     @GetMapping("/{id}")
@@ -50,6 +60,15 @@ public class ClientController {
     @ApiResponse(responseCode = "400", description = "Données invalides")
     public ClientDTO create(@Valid @RequestBody ClientRequestDTO dto) {
         return clientService.create(dto);
+    }
+
+    @PostMapping("/lot")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Créer plusieurs clients")
+    @ApiResponse(responseCode = "201", description = "Création réussie")
+    @ApiResponse(responseCode = "400", description = "Données invalides")
+    public List<ClientDTO> addClients(@RequestBody List<@Valid ClientRequestDTO> dtos) {
+        return clientService.addClients(dtos);
     }
 
     @PutMapping("/{id}")

@@ -38,6 +38,21 @@ public class ContratController {
         return contratService.findAll();
     }
 
+    @GetMapping("/client")
+    @Operation(summary = "Contrats d'un client (nom et prénom)")
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée")
+    public List<ContratDTO> findContratsDuClient(@RequestParam String nom,
+                                                 @RequestParam String prenom) {
+        return contratService.findContratsDuClient(nom, prenom);
+    }
+
+    @GetMapping("/echeance")
+    @Operation(summary = "Contrats arrivant à échéance sous N heures")
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée")
+    public List<ContratDTO> findContratsArrivantAEcheance(@RequestParam(defaultValue = "48") int heures) {
+        return contratService.findContratsArrivantAEcheance(heures);
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "Consulter un contrat")
     @ApiResponse(responseCode = "200", description = "Ressource trouvée")

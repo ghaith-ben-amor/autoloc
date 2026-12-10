@@ -1,5 +1,7 @@
 package tn.esprit.autoloc.service;
 
+import tn.esprit.autoloc.domain.CategorieVehicule;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -103,6 +105,17 @@ public class VehiculeServiceImpl implements IVehiculeService {
             vehicule.setAgence(agenceRepository.findById(dto.idAgence())
                     .orElseThrow(() -> new ResourceNotFoundException("Agence", dto.idAgence())));
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> findVehiculesDisponibles(String ville, CategorieVehicule categorie,
+                                                      LocalDate dateDebut, LocalDate dateFin) {
+        if (dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException("La date de fin ne peut pas précéder la date de début");
+        }
+        return vehiculeRepository.findVehiculesDisponibles(ville, categorie, dateDebut, dateFin)
+                .stream().map(vehiculeMapper::toDto).toList();
     }
 
     private Vehicule charger(Long id) {

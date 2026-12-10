@@ -1,4 +1,4 @@
-# Ateliers 5 à 8 — Notes sur l'API
+# Ateliers 5 à 9 — Notes sur l'API
 
 Base : `http://localhost:8080/api` — Swagger UI : `/api/swagger-ui.html`
 
@@ -15,7 +15,7 @@ CRUD identique pour `agences`, `employes`, `vehicules`, `equipements`, `clients`
 | `PUT /<ressource>/{id}` | `update` | 200 | 400, 404 |
 | `DELETE /<ressource>/{id}` | `deleteById` | 204 | 404, 409 (ressource encore référencée) |
 
-`paiements` : `GET` uniquement (un `POST` répond 405). `POST /vehicules/lot` crée plusieurs véhicules.
+`paiements` : `GET` uniquement (un `POST` répond 405). `POST /vehicules/lot` et `POST /clients/lot` créent plusieurs véhicules ou clients.
 
 ## Affectations (atelier 7)
 
@@ -75,3 +75,19 @@ permet de l'essayer.
 - « Tous les jours de la semaine » est compris comme du lundi au vendredi.
 - Pour une démonstration, ajouter dans `application.properties` :
   `autoloc.cron.contrats-a-echeance=*/30 * * * * *` et `autoloc.cron.fin-de-location=*/30 * * * * *`.
+
+## Requêtes métier (atelier 9)
+
+| Route | Type | Méthode du repository |
+|---|---|---|
+| `GET /contrats/client?nom=&prenom=` | mot-clé | `findByReservationClientNomAndReservationClientPrenom` |
+| `GET /reservations/recherche?idClient=&idVehicule=&dateDebut=&dateFin=` | mot-clé | `findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc` |
+| `GET /agences/contrats-superieurs?montant=` | mot-clé | `findDistinctByVehiculesReservationsContratMontantTotalGreaterThan` |
+| `GET /vehicules/disponibles?ville=&categorie=&dateDebut=&dateFin=` | JPQL | `findVehiculesDisponibles` |
+| `GET /agences/chiffre-affaires` | JPQL | `calculerChiffreAffairesParAgence` |
+| `GET /contrats/echeance?heures=48` | JPQL | `findContratsArrivantAEcheance` |
+| `GET /clients/top` | JPQL | `findClientsParNombreDeReservations` |
+
+- Un véhicule « disponible » n'est pas en maintenance et n'a aucune réservation non annulée qui chevauche la période.
+- La fin d'un contrat est la date de fin de sa réservation (une date, sans heure) : « sous N heures » retient les
+  locations finissant entre aujourd'hui et le jour atteint dans N heures.

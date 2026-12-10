@@ -5,7 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.esprit.autoloc.domain.StatutReservation;
 import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.web.dto.ContratDTO;
 import tn.esprit.autoloc.web.mapper.ContratMapper;
@@ -30,9 +29,7 @@ public class ContratSchedulerService {
     public List<ContratDTO> identifierContratsAEcheance() {
         LocalDate aujourdhui = LocalDate.now();
         List<ContratDTO> contrats = contratRepository
-                .findByValideTrueAndReservationStatutNotInAndReservationDateFinBetween(
-                        List.of(StatutReservation.ANNULEE, StatutReservation.TERMINEE),
-                        aujourdhui, aujourdhui.plusDays(2))
+                .findContratsArrivantAEcheance(aujourdhui, aujourdhui.plusDays(2))
                 .stream()
                 .map(contratMapper::toDto)
                 .toList();

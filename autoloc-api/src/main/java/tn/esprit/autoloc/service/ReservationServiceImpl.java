@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -107,6 +108,19 @@ public class ReservationServiceImpl implements IReservationService {
         if (dto.dateFin() != null && dto.dateFin().isBefore(dto.dateDebut())) {
             throw new IllegalArgumentException("La date de fin ne peut pas précéder la date de début");
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDTO> findReservationsClientVehicule(Long idClient, Long idVehicule,
+                                                                       LocalDate dateDebut, LocalDate dateFin) {
+        if (dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException("La date de fin ne peut pas précéder la date de début");
+        }
+        return reservationRepository
+                .findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                        idClient, idVehicule, dateDebut, dateFin)
+                .stream().map(reservationMapper::toDto).toList();
     }
 
     private Reservation charger(Long id) {

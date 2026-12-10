@@ -1,5 +1,7 @@
 package tn.esprit.autoloc.web.controller;
 
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -35,6 +37,17 @@ public class ReservationController {
     @ApiResponse(responseCode = "200", description = "Liste renvoyée")
     public List<ReservationResponseDTO> findAll() {
         return reservationService.findAll();
+    }
+
+    @GetMapping("/recherche")
+    @Operation(summary = "Réservations d'un client pour un véhicule, fin entre deux dates (décroissant)")
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée")
+    public List<ReservationResponseDTO> findReservationsClientVehicule(
+            @RequestParam Long idClient,
+            @RequestParam Long idVehicule,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return reservationService.findReservationsClientVehicule(idClient, idVehicule, dateDebut, dateFin);
     }
 
     @GetMapping("/{id}")

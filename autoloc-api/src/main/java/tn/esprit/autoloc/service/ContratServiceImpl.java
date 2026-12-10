@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.service;
 
+import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -83,6 +84,26 @@ public class ContratServiceImpl implements IContratService {
             contrat.setReservation(reservationRepository.findById(dto.idReservation())
                     .orElseThrow(() -> new ResourceNotFoundException("Reservation", dto.idReservation())));
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> findContratsDuClient(String nom, String prenom) {
+        return contratRepository.findByReservationClientNomAndReservationClientPrenom(nom, prenom)
+                .stream().map(contratMapper::toDto).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> findContratsArrivantAEcheance(int heures) {
+        if (heures < 0) {
+            throw new IllegalArgumentException("Le nombre d'heures ne peut pas être négatif");
+        }
+        // La fin de location est une date : on retient le jour atteint dans N heures
+        LocalDateTime maintenant = LocalDateTime.now();
+        return contratRepository
+                .findContratsArrivantAEcheance(maintenant.toLocalDate(), maintenant.plusHours(heures).toLocalDate())
+                .stream().map(contratMapper::toDto).toList();
     }
 
     private Contrat charger(Long id) {
